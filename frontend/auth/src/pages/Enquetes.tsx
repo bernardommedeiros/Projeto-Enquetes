@@ -46,10 +46,33 @@ export default function Enquetes() {
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
+<<<<<<< HEAD
+const openEnqueteDetail = async (enquete: IEnquete) => {
+  try {
+    const resDetail = await axios.get(
+      `http://192.168.15.116:3333/enquetes/${enquete.id}`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+
+    const resVotes = await axios.get(
+      `http://192.168.15.116:3333/votes/by-enquete/${enquete.id}`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+
+    setSelectedEnquete(resDetail.data.detailEnqueteResult); 
+    setVotes(resVotes.data.votesCountResult.choices);
+    setIsDetailModalVisible(true);
+  } catch (err) {
+    console.error(err);
+  }
+};
+
+=======
       const resVotes = await axios.get(
         `http://localhost:3333/votes/by-enquete/${enquete.id}`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
+>>>>>>> main
 
       setSelectedEnquete(resDetail.data.detailEnqueteResult);
       setVotes(resVotes.data.votesCountResult.choices);
@@ -62,7 +85,7 @@ export default function Enquetes() {
   const loadEnquetes = async () => {
     try {
       const res = await axios.get<IListEnqueteDTO>(
-        "http://localhost:3333/enquetes",
+        "http://192.168.15.116:3333/enquetes",
         {
           params: {
             page: pagination.page - 1,
@@ -112,6 +135,66 @@ export default function Enquetes() {
 
   return (
     <>
+<<<<<<< HEAD
+    <div className="p-8 max-w-3xl mx-auto space-y-6  bg-slate-50">
+     <div className="flex items-center justify-between gap-2 px-2 sm:px-0">
+  {/* Botão de logout */}
+  <Button 
+    variant="destructive" 
+    onClick={handleLogout} 
+    className="flex items-center gap-2 shrink-0"
+  >
+    <LogOut size={16} /> 
+  </Button>
+
+  <h1 className="text-xl font-bold text-center flex-1 truncate">
+    Enquetes
+  </h1>
+
+  <Dialog open={isModalVisible} onOpenChange={setIsModalVisible}>
+    <DialogTrigger asChild>
+      <Button className="cursor-pointer shrink-0">Nova Enquete</Button>
+    </DialogTrigger>
+
+    <DialogContent>
+      <DialogTitle>Crie uma nova enquete</DialogTitle>
+      <EnqueteForm onCreated={handleCreateEnquete} />
+    </DialogContent>
+  </Dialog>
+</div>
+
+     
+      <div className="flex flex-col gap-8">
+  {enquetes.length === 0 ? (
+    <p>Nenhuma enquete encontrada no momento.</p>
+  ) : (
+    <>
+      <ol className="flex flex-col gap-4">
+        {enquetes.map((e) => (
+          <li
+            key={e.id}
+            className="p-4 border rounded bg-gray-50 cursor-pointer"
+            onClick={() => openEnqueteDetail(e)}
+          >
+            <h2 className="font-semibold">{e.title}</h2>
+            <p className="text-sm text-gray-600">{e.description}</p>
+            <p className="text-xs text-gray-400">Fim: {e.end_date}</p>
+          </li>
+        ))}
+      </ol>
+
+      <Pagination
+        total={totalEnquetes}
+        limit={pagination.limit}
+        activePage={pagination.page}
+        onChangePage={(page) =>
+          setPagination((prev) => ({ ...prev, page }))
+        }
+        prev
+        next
+        className="flex items-center justify-center"
+      />
+=======
       <div className="p-8 bg-slate-50 max-w-3xl mx-auto space-y-6">
         <div className="flex justify-between items-center">
           <Button
@@ -194,6 +277,7 @@ export default function Enquetes() {
           </DialogContent>
         </Dialog>
       )}
+>>>>>>> main
     </>
   );
 }

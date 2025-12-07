@@ -15,8 +15,15 @@ const swaggerDocument = yaml.parse(fs.readFileSync(filePath, "utf8"));
 const server = express();
 
 server.use(json());
+<<<<<<< HEAD
+server.use(cors({
+  origin: "*",
+  methods: ["GET", "POST", "PUT", "DELETE"],
+}));
+=======
 server.use(cors());
 server.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+>>>>>>> main
 
 const authRestApiProxy = proxy(URLS.AUTH_REST_API);
 

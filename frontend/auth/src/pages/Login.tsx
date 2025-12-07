@@ -20,7 +20,7 @@ export default function Login() {
     setBackendError(null);
 
     try {
-      const res = await axios.post("http://localhost:3333/auth/login", {
+      const res = await axios.post("http://192.168.15.116:3333/auth/login", {
         username,
         password,
       });
@@ -30,7 +30,7 @@ export default function Login() {
         return;
       }
 
-      login(res.data.token);
+      login(res.data.token, username);
       navigate("/enquetes");
     } catch (err) {
       setBackendError("Credenciais inválidas");
