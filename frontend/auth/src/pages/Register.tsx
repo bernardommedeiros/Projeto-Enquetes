@@ -40,18 +40,31 @@ export default function Register() {
 
       <Card className="w-[350px] shadow-md">
         <CardHeader>
+<<<<<<< HEAD
           <CardTitle className="text-xl">Criar conta</CardTitle>
+=======
+          <CardTitle className="text-xl">Criar Conta</CardTitle>
+>>>>>>> main
         </CardHeader>
+
         <CardContent>
           <form className="space-y-3" onSubmit={handleRegister}>
             <Input
+<<<<<<< HEAD
               placeholder="Seu nome de usuário"
+=======
+              placeholder="Nome de usuário"
+>>>>>>> main
               value={username}
               onChange={(e) => setUsername(e.target.value)}
             />
 
             <Input
+<<<<<<< HEAD
               placeholder="Sua senha"
+=======
+              placeholder="Crie uma senha"
+>>>>>>> main
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -73,7 +86,7 @@ export default function Register() {
 
             <a
               href="/"
-              className="block text-center text-sm text-blue-600 mt-2"
+              className="block text-center text-sm text-blue-600 mt-2 hover:underline"
             >
               Já possui conta? Entrar
             </a>

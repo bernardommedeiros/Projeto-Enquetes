@@ -1,8 +1,11 @@
+/* eslint-disable react-hooks/set-state-in-effect */
+
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { Button } from "@/components/ui/button";
 import type IEnquete from "@/interfaces/IEnquete";
 import { useAuth } from "@/context/AuthContext";
+<<<<<<< HEAD
 import Chat from "@/components/Chat";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert"; 
 
@@ -15,12 +18,22 @@ interface Props {
 }
 
 export default function EnqueteDetail({ enquete, votes, onClose, onVote, usuario }: Props) {
+=======
+import type IVote from "@/interfaces/IVote";
+
+interface Props {
+  enquete: IEnquete;
+  votes: IVote;
+  onVote: (updatedVotes: IVote) => void;
+}
+
+export default function EnqueteDetail({ enquete, votes, onVote }: Props) {
+>>>>>>> main
   const { token } = useAuth();
   const [hasVoted, setHasVoted] = useState(false);
-  const [alertMessage, setAlertMessage] = useState<string | null>(null);
-  const [alertType, setAlertType] = useState<"success" | "warning">("success");
 
   useEffect(() => {
+<<<<<<< HEAD
     const votedEnquetes = JSON.parse(localStorage.getItem("votedEnquetes") || "[]");
 
     const jaVotou = votedEnquetes.includes(enquete.id);
@@ -49,6 +62,22 @@ export default function EnqueteDetail({ enquete, votes, onClose, onVote, usuario
         `http://192.168.15.116:3333/votes/${choiceId}`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
+=======
+    const votedEnquetes = JSON.parse(
+      localStorage.getItem("votedEnquetes") || "[]"
+    );
+    if (votedEnquetes.includes(enquete.id)) {
+      setHasVoted(true);
+    }
+  }, [enquete.id]);
+
+  const handleVote = async (choiceId: string) => {
+    if (hasVoted) return;
+    try {
+      await axios.get(`http://localhost:3333/votes/${choiceId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+>>>>>>> main
       const resVotes = await axios.get(
         `http://192.168.15.116:3333/votes/by-enquete/${enquete.id}`,
         { headers: { Authorization: `Bearer ${token}` } }
@@ -56,20 +85,28 @@ export default function EnqueteDetail({ enquete, votes, onClose, onVote, usuario
 
       onVote(resVotes.data.votesCountResult.choices);
 
-      const votedEnquetes = JSON.parse(localStorage.getItem("votedEnquetes") || "[]");
-      localStorage.setItem("votedEnquetes", JSON.stringify([...votedEnquetes, enquete.id]));
+      const votedEnquetes = JSON.parse(
+        localStorage.getItem("votedEnquetes") || "[]"
+      );
+      localStorage.setItem(
+        "votedEnquetes",
+        JSON.stringify([...votedEnquetes, enquete.id])
+      );
 
       setHasVoted(true);
+<<<<<<< HEAD
       setAlertMessage("Voto computado.");
       setAlertType("success");
+=======
+>>>>>>> main
     } catch (err) {
       console.error(err);
-      setAlertMessage("Ocorreu um erro ao registrar seu voto.");
-      setAlertType("warning");
     }
   };
 
-  if (!votes) return null;
+  console.log(votes);
+
+  if (!votes) return <div>Carregando votos...</div>;
 
   return (
     <>
@@ -92,8 +129,13 @@ export default function EnqueteDetail({ enquete, votes, onClose, onVote, usuario
           <li key={v.choice.id} className="flex items-center justify-between">
             <span>{v.choice.title}</span>
             <span>{v.percent}</span>
+<<<<<<< HEAD
             <Button className="ml-4 cursor-pointer" onClick={() => vote(Number(v.choice.id))}>
               Votar 
+=======
+            <Button className="ml-4" onClick={() => handleVote(v.choice.id)}>
+              Votar
+>>>>>>> main
             </Button>
           </li>
         ))}

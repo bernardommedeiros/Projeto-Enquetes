@@ -5,7 +5,6 @@ import {
   RegisterController,
   ValidateTokenController,
 } from "./controllers";
-
 const server = express();
 server.use(express.json());
 server.use(cors());
