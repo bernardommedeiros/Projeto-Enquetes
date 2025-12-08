@@ -1,43 +1,41 @@
-/* eslint-disable react-hooks/set-state-in-effect */
-
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { Button } from "@/components/ui/button";
 import type IEnquete from "@/interfaces/IEnquete";
 import { useAuth } from "@/context/AuthContext";
-<<<<<<< HEAD
 import Chat from "@/components/Chat";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert"; 
 
+const apiUrl = import.meta.env.VITE_API_URL
+const wsUrl = import.meta.env.VITE_WS_URL
+
 interface Props {
   enquete: IEnquete;
-  votes: any[];
+  votes: any;
   usuario: { username: string }; 
   onClose: () => void;
   onVote: (updatedVotes: any[]) => void;
 }
 
-export default function EnqueteDetail({ enquete, votes, onClose, onVote, usuario }: Props) {
-=======
-import type IVote from "@/interfaces/IVote";
-
-interface Props {
-  enquete: IEnquete;
-  votes: IVote;
-  onVote: (updatedVotes: IVote) => void;
-}
-
-export default function EnqueteDetail({ enquete, votes, onVote }: Props) {
->>>>>>> main
+export default function EnqueteDetail({
+  enquete,
+  votes,
+  onVote,
+  usuario
+}: Props) {
   const { token } = useAuth();
   const [hasVoted, setHasVoted] = useState(false);
+  const [alertMessage, setAlertMessage] = useState<string | null>(null);
+  const [alertType, setAlertType] = useState<"success" | "warning">("success");
+
+  const wsRef = useRef<WebSocket | null>(null);
 
   useEffect(() => {
-<<<<<<< HEAD
-    const votedEnquetes = JSON.parse(localStorage.getItem("votedEnquetes") || "[]");
+    const votedEnquetes = JSON.parse(
+      localStorage.getItem("votedEnquetes") || "[]"
+    );
 
     const jaVotou = votedEnquetes.includes(enquete.id);
-
     setHasVoted(jaVotou);
 
     if (jaVotou) {
@@ -46,44 +44,50 @@ export default function EnqueteDetail({ enquete, votes, onVote }: Props) {
     } else {
       setAlertMessage(null);
     }
-  }, [enquete.id]); 
+  }, [enquete.id]);
 
   useEffect(() => {
     if (!alertMessage) return;
     const timer = setTimeout(() => setAlertMessage(null), 2000);
     return () => clearTimeout(timer);
   }, [alertMessage]);
+  
+  useEffect(() => {
+  if (!usuario || !usuario.username) return;
 
+  const ws = new WebSocket(
+    `${wsUrl}?enquete=${enquete.id}&user=${usuario.username}`
+  );
 
-  const vote = async (choiceId: number) => {
-    if (hasVoted) return;
-    try {
-      await axios.get(
-        `http://192.168.15.116:3333/votes/${choiceId}`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-=======
-    const votedEnquetes = JSON.parse(
-      localStorage.getItem("votedEnquetes") || "[]"
-    );
-    if (votedEnquetes.includes(enquete.id)) {
-      setHasVoted(true);
-    }
-  }, [enquete.id]);
+  wsRef.current = ws;
 
-  const handleVote = async (choiceId: string) => {
-    if (hasVoted) return;
-    try {
-      await axios.get(`http://localhost:3333/votes/${choiceId}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
->>>>>>> main
+  ws.onmessage = async (event) => {
+    const data = JSON.parse(event.data);
+
+    if (data.type === "vote_update" && data.enqueteId == enquete.id) {
       const resVotes = await axios.get(
-        `http://192.168.15.116:3333/votes/by-enquete/${enquete.id}`,
+        `${apiUrl}/votes/by-enquete/${enquete.id}`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
       onVote(resVotes.data.votesCountResult.choices);
+    }
+  };
+
+  return () => {
+    ws.close();
+  };
+}, [enquete.id, usuario?.username]);
+
+
+  const vote = async (choiceId: number) => {
+    if (hasVoted) return;
+
+    try {
+      await axios.get(
+        `${apiUrl}/votes/${choiceId}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
 
       const votedEnquetes = JSON.parse(
         localStorage.getItem("votedEnquetes") || "[]"
@@ -94,55 +98,63 @@ export default function EnqueteDetail({ enquete, votes, onVote }: Props) {
       );
 
       setHasVoted(true);
-<<<<<<< HEAD
       setAlertMessage("Voto computado.");
       setAlertType("success");
-=======
->>>>>>> main
     } catch (err) {
       console.error(err);
+      setAlertMessage("Ocorreu um erro ao registrar seu voto.");
+      setAlertType("warning");
     }
   };
 
-  console.log(votes);
-
-  if (!votes) return <div>Carregando votos...</div>;
+  if (!votes) return null;
 
   return (
     <>
-    {alertMessage && (
-    <Alert
-      variant={alertType === "warning" ? "destructive" : "default"}
-      className="mb-4"
-    >
-      <AlertTitle>
-        {alertType === "warning" ? "Atenção!" : "Sucesso!"}
-      </AlertTitle>
-      <AlertDescription>{alertMessage}</AlertDescription>
-    </Alert>
-  )}
-    <div className="p-6 border rounded bg-white">
-      <p className="text-xs text-gray-400">Fim: {enquete.end_date}</p>
+      {alertMessage && (
+        <Alert
+          variant={alertType === "warning" ? "destructive" : "default"}
+          className="mb-4"
+        >
+          <AlertTitle>
+            {alertType === "warning" ? "Atenção!" : "Sucesso!"}
+          </AlertTitle>
+          <AlertDescription>{alertMessage}</AlertDescription>
+        </Alert>
+      )}
 
-      <ul className="mt-4 space-y-2">
-        {votes.VotePercent.map((v) => (
-          <li key={v.choice.id} className="flex items-center justify-between">
-            <span>{v.choice.title}</span>
-            <span>{v.percent}</span>
-<<<<<<< HEAD
-            <Button className="ml-4 cursor-pointer" onClick={() => vote(Number(v.choice.id))}>
-              Votar 
-=======
-            <Button className="ml-4" onClick={() => handleVote(v.choice.id)}>
-              Votar
->>>>>>> main
-            </Button>
-          </li>
-        ))}
-      </ul>
+      <div className="p-6 border rounded bg-white">
+        <p className="text-xs text-gray-400">
+          Fim: {enquete.end_date}
+        </p>
 
-      <Chat enqueteId={Number(enquete.id)} />
-    </div>
+        <ul className="mt-4 space-y-2">
+          {votes.VotePercent.map((v) => (
+            <li
+              key={v.choice.id}
+              className="flex items-center justify-between"
+            >
+              <span>{v.choice.title}</span>
+              <span>{v.percent}</span>
+
+              <Button
+                className="ml-4 cursor-pointer"
+                onClick={() => vote(Number(v.choice.id))}
+                disabled={hasVoted}
+              >
+                Votar
+              </Button>
+            </li>
+          ))}
+        </ul>
+
+        {usuario?.username && (
+  <Chat 
+    enqueteId={Number(enquete.id)} 
+    username={usuario.username} 
+  />
+)}
+      </div>
     </>
   );
 }

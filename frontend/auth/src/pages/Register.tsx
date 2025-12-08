@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
 import axios from "axios";
 
+const apiUrl = import.meta.env.VITE_API_URL;
+
 export default function Register() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -15,7 +17,7 @@ export default function Register() {
     setBackendError(null);
     setSuccess(false);
 
-    const res = await axios.post("http://192.168.15.116:3333/auth/register", {
+    const res = await axios.post(`${apiUrl}/auth/register`, {
       username,
       password,
     });
@@ -40,31 +42,19 @@ export default function Register() {
 
       <Card className="w-[350px] shadow-md">
         <CardHeader>
-<<<<<<< HEAD
-          <CardTitle className="text-xl">Criar conta</CardTitle>
-=======
           <CardTitle className="text-xl">Criar Conta</CardTitle>
->>>>>>> main
         </CardHeader>
 
         <CardContent>
           <form className="space-y-3" onSubmit={handleRegister}>
             <Input
-<<<<<<< HEAD
-              placeholder="Seu nome de usuário"
-=======
               placeholder="Nome de usuário"
->>>>>>> main
               value={username}
               onChange={(e) => setUsername(e.target.value)}
             />
 
             <Input
-<<<<<<< HEAD
               placeholder="Sua senha"
-=======
-              placeholder="Crie uma senha"
->>>>>>> main
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

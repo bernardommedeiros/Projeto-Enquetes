@@ -5,6 +5,8 @@ import { CardTitle, CardDescription } from "@/components/ui/card";
 import axios from "axios";
 import { useAuth } from "@/context/AuthContext";
 
+const apiUrl = import.meta.env.VITE_API_URL
+
 interface EnqueteFormProps {
   onCreated: () => void;
 }
@@ -30,7 +32,7 @@ export default function EnqueteForm({ onCreated }: EnqueteFormProps) {
   const submit = async () => {
     try {
       const res = await axios.post(
-        "http://192.168.15.116:3333/enquetes",
+        `${apiUrl}/enquetes`,
         {
           title,
           description: desc,

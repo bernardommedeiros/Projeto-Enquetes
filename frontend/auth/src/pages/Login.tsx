@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
 import axios from "axios";
+
+const apiUrl = import.meta.env.VITE_API_URL;
 
 export default function Login() {
   const navigate = useNavigate();
@@ -18,9 +19,10 @@ export default function Login() {
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setBackendError(null);
-
+    console.log("API URL:", apiUrl);
     try {
-      const res = await axios.post("http://192.168.15.116:3333/auth/login", {
+      console.log("API URL:", apiUrl);
+      const res = await axios.post(`${apiUrl}/auth/login`, {
         username,
         password,
       });
@@ -35,6 +37,7 @@ export default function Login() {
     } catch (err) {
       setBackendError("Credenciais inválidas");
     }
+    console.log("API URL:", apiUrl);
   }
 
   return (

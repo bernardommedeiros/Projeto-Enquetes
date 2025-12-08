@@ -4,8 +4,11 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 
+const wsUrl = import.meta.env.VITE_WS_URL;
+
 interface ChatProps {
   enqueteId: number;
+  username: string;
 }
 
 interface Mensagem {
@@ -35,7 +38,7 @@ export default function Chat({ enqueteId }: ChatProps) {
   useEffect(scrollToBottom, [mensagens]);
 
   useEffect(() => {
-    const socket = new WebSocket(`ws://192.168.15.116:8080/?enquete=${enqueteId}&user=${username}`);
+    const socket = new WebSocket(`${wsUrl}/?enquete=${enqueteId}&user=${username}`);
 
     socket.onopen = () => {
       console.log("WebSocket conectado à enquete:", enqueteId);
